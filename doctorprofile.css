@@ -1,0 +1,227 @@
+/* =======================================
+   GLOBAL
+======================================= */
+* {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.app-bg {
+    background: #fceeee;
+}
+
+/* =======================================
+   CONTAINER
+======================================= */
+
+.profile-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 22px;
+}
+
+/* =======================================
+   HEADER (BACK + CENTER TITLE)
+======================================= */
+
+.back-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+}
+
+.back-arrow {
+    font-size: 22px;
+    color: #07d3c9;
+    cursor: pointer;
+}
+
+.page-title {
+    flex: 1;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.dummy-space {
+    width: 22px;
+}
+
+/* =======================================
+   PROFILE PHOTO
+======================================= */
+
+/* =======================================
+   PROFILE PHOTO (Perfect Center)
+======================================= */
+
+.photo-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;   /* FULL CENTER */
+    margin: 25px 0 35px;
+}
+
+.profile-photo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;        /* Ensures no inline offset */
+    margin: 0 auto;        /* Double safety */
+    box-shadow: 0px 6px 12px rgba(0,0,0,0.15);
+}
+
+.photo-upload-btn {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #07d3c9;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+
+/* =======================================
+   FORM FIELDS
+======================================= */
+
+.input-label {
+    display: block;
+    text-align: left;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.input-box {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    border: 1px solid #bbb;
+    padding: 12px;
+    font-size: 16px;
+    background: white;
+    margin-bottom: 10px;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.12);
+}
+
+.textarea-box {
+    height: 90px;
+    resize: none;
+    padding-top: 12px;
+}
+
+/* =======================================
+   CTA BUTTON
+======================================= */
+
+.update-btn {
+    width: 100%;
+    height: 52px;
+    border: none;
+    border-radius: 12px;
+    margin-top: 30px;
+    background: #07d3c9;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    box-shadow: 0px 4px 0px #0bbdb5;
+    cursor: pointer;
+}
+
+/* ============================
+   Bottom Navigation
+============================ */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    
+    width: 100%;
+    max-width: 420px;
+
+    background: white;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    z-index: 999;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #666;
+    cursor: pointer;
+    font-size: 12px;
+    width: 25%;
+}
+
+.nav-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.nav-label {
+    font-size: 11px;
+}
+
+/* Active state highlight */
+.nav-item.active .nav-icon,
+.nav-item.active .nav-label {
+    color: #07d3c9;
+    font-weight: 600;
+}
+.bottom-nav .nav-item.active .nav-label {
+    color: #07d3c9 !important;   /* your brand teal */
+    font-weight: 700;
+}
+
+.bottom-nav .nav-item.active .nav-icon {
+    color: #07d3c9 !important;
+}
+
+
+.status-banner {
+    position: fixed;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: white;
+    border-radius: 0 0 12px 12px;
+    z-index: 2000;
+    transition: top 0.35s ease;
+}
+
+/* Success (green) */
+.status-banner.success {
+    background: #06c46b;
+}
+
+/* Error (red) */
+.status-banner.error {
+    background: #e64545;
+}
+
+/* Visible state */
+.status-banner.show {
+    top: 0;
+}

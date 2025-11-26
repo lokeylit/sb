@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Appointment – StethBook</title>
+
+    <link rel="stylesheet" href="appointment.css" />
+</head>
+
+<body class="app-bg">
+
+<div class="page-container">
+
+    <!-- Back Row -->
+    <div class="back-row">
+        <span class="back-arrow" onclick="location.href='dashboard.html'">←</span>
+        <span class="page-title">Appointment</span>
+    </div>
+
+    <!-- Appointment Date -->
+    <label class="input-label">Appointment Date</label>
+    <input type="date" class="input-box" id="date" />
+
+    <!-- Mobile Number -->
+    <label class="input-label">Mobile Number</label>
+    <input type="text" class="input-box" id="phone" placeholder="ex - 9123456789" />
+
+    <!-- Patient Name -->
+    <label class="input-label">Name</label>
+    <input type="text" class="input-box" id="name" placeholder="Patient Name" />
+
+    <div class="row-2">
+        <div class="col">
+            <label class="input-label">Gender</label>
+            <select class="input-box select-box" id="gender">
+                <option>Female</option>
+                <option>Male</option>
+                <option>Other</option>
+            </select>
+        </div>
+
+        <div class="col">
+            <label class="input-label">Age</label>
+            <input type="number" class="input-box" min="1" step="1" id="age" placeholder="27" />
+        </div>
+    </div>
+
+    <div class="row-2">
+        <div class="col">
+            <label class="input-label">Location</label>
+            <input type="text" class="input-box" id="location" placeholder="Kukatpally, Miyapur..." />
+        </div>
+        
+        <div class="col">
+            <label class="input-label">City</label>
+            <input type="text" class="input-box" id="city" value="Hyderabad" />
+        </div>
+    </div>
+
+    <!-- Consulting Doctor -->
+    <label class="input-label">Consulting Doctor</label>
+    <select class="input-box select-box" id="doctor">
+        <option value="">Select Doctor</option>
+    </select>
+
+    <!-- Notes -->
+    <label class="input-label">Notes</label>
+    <input type="text" class="input-box" id="notes" placeholder="Tooth pain from 3 days..." />
+
+    <!-- Book Button -->
+    <button class="book-btn" id="bookBtn">
+        Book Appointment
+    </button>
+
+</div>
+
+
+<!-- ======================= -->
+<!--     SUPABASE LOGIC      -->
+<!-- ======================= -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// Supabase Init
+const supabaseUrl = "https://smfxajdemzmzusrcpwtx.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZnhhamRlbXptenVzcmNwd3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MDc2MTUsImV4cCI6MjA3ODI4MzYxNX0.Bww3-2LAID1z-zyxZog2JvmM_3G1yNJHxsqdVhV6M7s";
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+// Logged-in clinic ID
+const clinic_id = parseInt(localStorage.getItem("clinic_id"));
+
+if (!clinic_id) {
+    alert("Session expired. Please login again.");
+    location.href = "login.html";
+}
+
+// Set today's date in the date picker
+document.addEventListener("DOMContentLoaded", () => {
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("date").value = today;
+});
+
+// Auto-fill patient details when phone is entered
+document.getElementById("phone").addEventListener("blur", fetchPatientDetails);
+
+
+// ----------------------------------------
+// LOAD DOCTORS
+// ----------------------------------------
+loadDoctors();
+async function loadDoctors() {
+    const { data: doctors, error } = await supabaseClient
+        .from("doctors")
+        .select("doctor_id, name")
+        .eq("clinic_id", clinic_id)
+        .order("doctor_id");
+
+    const dropdown = document.getElementById("doctor");
+    dropdown.innerHTML = '<option value="">Select Doctor</option>';
+
+    if (error) {
+        console.error("Doctor Load Error:", error);
+        return;
+    }
+
+    doctors.forEach(doc => {
+        const option = document.createElement("option");
+        option.value = doc.doctor_id;
+        option.textContent = doc.name;
+        dropdown.appendChild(option);
+    });
+}
+
+
+// ----------------------------------------
+// AUTO-FILL PATIENT DETAILS
+// ----------------------------------------
+async function fetchPatientDetails() {
+    const phone = document.getElementById("phone").value.trim();
+    if (!phone) return;
+
+    const { data: patient } = await supabaseClient
+        .from("patients")
+        .select("*")
+        .eq("clinic_id", clinic_id)
+        .eq("phone", phone)
+        .maybeSingle();
+
+    if (!patient) return;
+
+    // Autofill fields
+    document.getElementById("name").value = patient.name || "";
+    document.getElementById("gender").value = patient.gender || "Female";
+    document.getElementById("age").value = patient.age || "";
+    document.getElementById("city").value = patient.city || "";
+    document.getElementById("location").value = patient.location || "";
+}
+
+
+// ----------------------------------------
+// BOOK APPOINTMENT
+// ----------------------------------------
+document.getElementById("bookBtn").addEventListener("click", handleAppointment);
+
+async function handleAppointment() {
+
+    const phone = document.getElementById("phone").value.trim();
+    const name  = document.getElementById("name").value.trim();
+
+    if (!phone || !name) {
+        alert("Please enter name and phone number");
+        return;
+    }
+
+    // ---------------------------
+    // 1️⃣ CHECK IF PATIENT EXISTS
+    // ---------------------------
+    const { data: existing } = await supabaseClient
+        .from("patients")
+        .select("*")
+        .eq("clinic_id", clinic_id)
+        .eq("phone", phone)
+        .maybeSingle();
+
+    let patient_id;
+
+    if (existing) {
+        patient_id = existing.patient_id;
+
+        await supabaseClient
+            .from("patients")
+            .update({
+                name: name,
+                gender: document.getElementById("gender").value,
+                age: parseInt(document.getElementById("age").value) || existing.age,
+                city: document.getElementById("city").value,
+                location: document.getElementById("location").value,
+                updated_at: new Date()
+            })
+            .eq("patient_id", patient_id);
+
+    } else {
+        const { data: newPatient } = await supabaseClient
+            .from("patients")
+            .insert([{
+                clinic_id: clinic_id,
+                name: name,
+                phone: phone,
+                gender: document.getElementById("gender").value,
+                age: parseInt(document.getElementById("age").value) || null,
+                city: document.getElementById("city").value,
+                location: document.getElementById("location").value,
+                member_since: new Date(),
+                total_visits: 0,
+                status: true,
+                created_at: new Date()
+            }])
+            .select()
+            .single();
+
+        patient_id = newPatient.patient_id;
+    }
+
+    // ---------------------------
+    // 2️⃣ CREATE APPOINTMENT (DATE + CURRENT TIME)
+    // ---------------------------
+    // ---------------------------
+// 2️⃣ CREATE APPOINTMENT (DATE + CURRENT TIME)
+// ---------------------------
+const selectedDate = document.getElementById("date").value;
+console.log("Selected date:", selectedDate);
+
+if (!selectedDate) {
+    alert("Please select a valid appointment date.");
+    return;
+}
+
+const now = new Date();
+const hours = now.getHours().toString().padStart(2, "0");
+const mins = now.getMinutes().toString().padStart(2, "0");
+
+const appointmentDateTime = new Date(`${selectedDate}T${hours}:${mins}:00`);
+console.log("Final appointment datetime:", appointmentDateTime);
+
+const { error: apptError } = await supabaseClient
+    .from("appointments")
+    .insert([{
+        clinic_id: clinic_id,
+        patient_id: patient_id,
+        doctor_id: parseInt(document.getElementById("doctor").value) || null,
+        appointment_date: appointmentDateTime,
+        notes: document.getElementById("notes").value,
+        status: "scheduled",
+        created_at: new Date()
+    }]);
+
+if (apptError) {
+    console.error("APPOINTMENT ERROR:", apptError);
+    alert("Failed to create appointment!");
+    return;
+}
+
+// ---------------------------
+// 3️⃣ INCREASE TOTAL VISITS (FIXED)
+// ---------------------------
+await supabaseClient
+    .from("patients")
+    .update({
+        total_visits: (existing?.total_visits ?? 0) + 1,
+        updated_at: new Date()
+    })
+    .eq("patient_id", patient_id);
+
+// ---------------------------
+// 4️⃣ REDIRECT TO SUCCESS PAGE
+// ---------------------------
+console.log("Redirecting now…");
+window.location.href = "succesPage.html";
+}
+</script>
+
+</body>
+</html>

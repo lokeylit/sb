@@ -1,0 +1,224 @@
+/* ============================
+   APPOINTMENT PAGE (Matches Login Style)
+============================ */
+
+* {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Background */
+.app-bg {
+    background: #fceeee;
+}
+
+/* Page wrapper */
+.page-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 30px 22px;
+}
+
+/* Back Section */
+.back-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.back-arrow {
+    font-size: 24px;
+    cursor: pointer;
+    color: #07d3c9;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 600;
+    flex: 1;
+    text-align: center;
+    margin-right: 24px; /* aligns visually with arrow */
+}
+
+/* Labels */
+.input-label {
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* UNIVERSAL INPUT STYLE (Matches Login Page) */
+.input-box,
+.select-box {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #bbb;
+    background: white;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.12);
+}
+
+/* Dropdown Style */
+.select-box {
+    appearance: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='10'><path fill='%2307d3c9' d='M1 1l7 7 7-7'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 14px;
+}
+
+/* 2-column Row (Gender + Age) */
+.row-2 {
+    display: flex;
+    gap: 14px;
+}
+
+.col {
+    flex: 1;
+}
+
+/* Doctor Input Light Grey */
+.doctor-input {
+    background: #e5e5e5;
+}
+
+/* WhatsApp Card */
+.whatsapp-card {
+    background: white;
+    padding: 18px;
+    border-radius: 16px;
+    margin-top: 22px;
+    box-shadow: 0px 6px 14px rgba(0,0,0,0.12);
+}
+
+/* WA Header */
+.wa-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wa-arrow {
+    color: #07d3c9;
+    font-size: 18px;
+    transition: transform 0.25s ease;
+}
+
+/* WA Collapsible Content */
+.wa-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease;
+    margin-top: 8px;
+}
+
+/* Checkbox Row */
+.wa-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 15px;
+}
+
+.wa-check input {
+    display: none;
+}
+
+/* Square Checkbox */
+.wa-square {
+    width: 18px;
+    height: 18px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    position: relative;
+}
+
+/* Checkbox selected */
+.wa-check input:checked + .wa-square::after {
+    content: "✔";
+    color: #07d3c9;
+    position: absolute;
+    font-size: 14px;
+    left: 1px;
+    top: -3px;
+}
+
+/* WA Balance Text */
+.wa-balance {
+    font-size: 13px;
+    color: #555;
+    text-align: center;
+    margin-top: 8px;
+}
+
+/* Book Button */
+.book-btn {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    border: none;
+    background: #07d3c9;
+    color: white;
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 28px;
+    box-shadow: 0px 4px 0px #0bbdb5;
+    cursor: pointer;
+}
+
+/* Labels (Same as Login) */
+.input-label {
+    display: block;
+    text-align: left;
+    margin-bottom: 6px;
+    margin-top: 16px;   /* identical to login */
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* Input + Dropdown Fields (Same as Login Inputs) */
+.input-box,
+.select-box {
+    width: 100%;
+    height: 52px;
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #bbb;
+    background: white;
+    box-shadow: 0px 3px 6px rgba(0,0,0,0.12);
+    margin-bottom: 10px;   /* identical vertical spacing */
+}
+
+/* For 2-column row (Gender + Age) – add proper spacing */
+.row-2 {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 10px;  /* same spacing as single inputs */
+}
+
+.col .input-box,
+.col .select-box {
+    margin-bottom: 0; /* prevent double gaps inside row */
+}
+.bottom-nav .nav-item.active .nav-label {
+    color: #07d3c9 !important;   /* your brand teal */
+    font-weight: 700;
+}
+
+.bottom-nav .nav-item.active .nav-icon {
+    color: #07d3c9 !important;
+}
+
+

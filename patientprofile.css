@@ -1,0 +1,264 @@
+/* ======================================
+   GLOBAL
+====================================== */
+* {
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.app-bg {
+    background: #fceeee;
+}
+
+/* ======================================
+   CONTAINER
+====================================== */
+.profile-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px 22px;
+}
+
+/* ======================================
+   BACK HEADER
+====================================== */
+.back-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.back-arrow {
+    font-size: 22px;
+    color: #07d3c9;
+    cursor: pointer;
+}
+
+.page-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* ======================================
+   PATIENT SUMMARY CARD
+====================================== */
+.patient-summary {
+    background: white;
+    padding: 26px 22px;
+    border-radius: 22px;
+    box-shadow: 0px 8px 20px rgba(0,0,0,0.12);
+    margin-bottom: 34px;
+}
+
+.patient-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.patient-id {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 4px;
+}
+
+.patient-name {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.edit-icon {
+    font-size: 20px;
+    color: #07d3c9;
+    cursor: pointer;
+}
+
+/* ======================================
+   DISPLAY MODE
+====================================== */
+.patient-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 14px;
+}
+
+.patient-row strong {
+    font-weight: 600;
+}
+
+.patient-row p {
+    font-size: 14px;
+    color: #444;
+}
+
+/* ======================================
+   EDIT MODE
+====================================== */
+.edit-input {
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.edit-row {
+    display: flex;
+    gap: 10px;
+}
+
+.save-btn {
+    width: 100%;
+    padding: 12px;
+    background: #07d3c9;
+    color: white;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    margin-top: 18px;
+    cursor: pointer;
+}
+
+/* ======================================
+   VISIT HISTORY
+====================================== */
+.timeline-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+/* Visit Card */
+.visit-card {
+    background: white;
+    padding: 18px 18px;
+    border-radius: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0px 6px 14px rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+}
+
+.visit-left {
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* keep this */
+}
+
+.visit-id {
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 3px;
+}
+
+.visit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+}
+
+.visit-date {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+}
+
+.visit-note {
+    font-size: 14px;
+    margin-top: 4px;
+    color: #444;
+}
+
+.visit-arrow {
+    font-size: 22px;
+    color: #07d3c9;
+}
+
+/* ======================================
+   STATUS BADGE
+====================================== */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+    display: inline-block; /* the only required fix */
+}
+
+/* Status Colors */
+.status-badge.scheduled {
+    background: #d7ecff;
+    color: #0277bd;
+}
+
+.status-badge.completed {
+    background: #d9ffea;
+    color: #2e7d32;
+}
+
+.status-badge.cancelled {
+    background: #ffe1e1;
+    color: #c62828;
+}
+
+.visit-card {
+    position: relative;
+}
+
+.visit-arrow {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+}
+.top-row,
+.mid-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.status-banner {
+    position: fixed;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: white;
+    border-radius: 0 0 12px 12px;
+    z-index: 2000;
+    transition: top 0.35s ease;
+}
+
+/* Success (green) */
+.status-banner.success {
+    background: #06c46b;
+}
+
+/* Error (red) */
+.status-banner.error {
+    background: #e64545;
+}
+
+/* Visible state */
+.status-banner.show {
+    top: 0;
+}
+
+
+
+

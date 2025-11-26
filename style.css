@@ -1,0 +1,321 @@
+/* =======================
+     DASHBOARD (FINAL)
+======================= */
+
+.dashboard-container{
+    width:100%;
+    max-width:420px;
+    margin:0 auto;
+    position:relative;
+    padding-bottom:100px;
+}
+
+/* Top Gradient Block */
+.dashboard-header{
+    width:100%;
+    background: linear-gradient(180deg, #00d6c9 0%, #00b0c7 100%);
+    padding:36px 22px 80px;   /* MORE bottom padding fixes curve */
+    color:white;
+    border-bottom-left-radius:60px;
+    border-bottom-right-radius:60px;
+}
+
+/* Clinic Info */
+.clinic-info{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+}
+
+.clinic-icon{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    background:white;
+}
+
+/* Text */
+.greet{ font-size:13px; opacity:.9; margin:0; }
+.clinic-name{ font-size:18px; font-weight:600; margin:0; }
+
+/* Stats block */
+.stats-block{
+    position:relative;
+    text-align:center;
+    margin-top:10px;
+}
+
+.label{
+    font-size:15px;
+    opacity:.92;
+    margin:0 0 -2px 0;
+}
+
+/* Main count (145) */
+.stats-center{
+    margin-top:0px;
+}
+
+.main-count{
+    font-size:50px;
+    font-weight:700;
+    line-height:1;
+}
+
+.sub-count{
+    margin-left:6px;
+    font-size:14px;
+}
+
+.info-icon{
+    font-size:14px;
+    margin-left:4px;
+}
+
+/* Filter dropdown (right aligned) */
+.filter-select{
+    position:absolute;
+    right:12px;
+    top:40px;
+    padding:6px 14px;
+    background: rgba(0,0,0,0.20);
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:12px;
+    backdrop-filter: blur(3px);
+}
+
+/* Graph */
+.chart-wrapper{
+    margin-top:18px;
+    height:220px;
+    position:relative;
+}
+
+#patientChart{
+    width:100% !important;
+    height:100% !important;
+}
+
+/* Bubble */
+.chart-bubble{
+    position:absolute;
+    background:white;
+    padding:4px 10px;
+    border-radius:12px;
+    color:#07d3c9;
+    font-size:13px;
+    font-weight:600;
+    opacity:0;
+}
+
+/* Insights Button (correct Figma style) */
+.insights-btn {
+    width: 80%;
+    max-width: 320px;
+    margin-left: auto;
+    margin-right: auto;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: white;
+    padding: 14px 20px;
+    border-radius: 40px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+
+    font-size: 16px;
+    font-weight: 600;
+
+    position: relative;
+    top: -32px; /* sits inside the curved section */
+}
+
+
+/* Today Navigation */
+.today-filter{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:30px;
+    margin-top:10px;
+    font-weight:600;
+}
+
+.totals-text{
+    text-align:center;
+    margin-top:10px;
+    color:#444;
+    font-size:14px;
+}
+
+/* Patient Cards (old dashboard cards) */
+.patient-card{
+    background:white;
+    padding:18px;
+    margin:14px 18px;
+    border-radius:18px;
+    box-shadow:0 6px 14px rgba(0,0,0,0.12);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.pid{
+    font-size:12px;
+    color:#444;
+}
+
+.tag{
+    padding:2px 8px;
+    border-radius:6px;
+    font-size:10px;
+    font-weight:600;
+}
+
+.new-tag{ background:#d7ffdf; color:#009f52; }
+.loyal-tag{ background:#e9d7ff; color:#8a48db; }
+
+.pname{
+    font-size:17px;
+    font-weight:600;
+    margin-top:6px;
+}
+
+.meta{
+    font-size:12px;
+    color:#555;
+    margin-top:6px;
+}
+
+.count{
+    font-size:28px;
+    font-weight:700;
+}
+
+.go{
+    font-size:20px;
+    color:#07d3c9;
+}
+
+/* Floating Add Button */
+.add-btn{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    position:absolute;
+    right:20px;
+    bottom:20px;
+    background:#07d3c9;
+    color:white;
+    font-size:36px;
+    border:none;
+    box-shadow:0 6px 14px rgba(0,0,0,0.25);
+}
+html, body, * {
+    font-family: 'Inter', sans-serif !important;
+}
+.stats-center span {
+    vertical-align: middle;
+}
+/* ---- FIX SPACING BETWEEN Patients / 145 / 23 ---- */
+.label {
+    margin-bottom: 0 !important;
+}
+.stats-center {
+    margin-top: 0 !important;
+    line-height: 1 !important;
+}
+.main-count {
+    margin: 0 !important;
+    line-height: 1 !important;
+}
+.sub-count,
+.info-icon {
+    margin-top: -4px !important;
+    display: inline-block;
+}
+
+/* ---- CENTER "MORE INSIGHTS" CORRECTLY ---- */
+.insights-btn {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    width: 85% !important;
+    max-width: 330px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+
+    background: white;
+    padding: 14px 20px;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 16px;
+
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+
+    position: relative;
+    top: -32px;
+}
+
+/* ---- ARROW COLOR (BRAND) ---- */
+.insights-btn .arrow {
+    color: #07d3c9 !important;
+    font-size: 18px;
+    padding-left: 4px;
+}
+/* ===========================================
+   FIX #1 — Perfect Center Alignment for Insights Button
+   =========================================== */
+   .insights-btn {
+    position: relative;
+    top: -34px;
+
+    /* FIX: Absolute horizontal centering */
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: 82% !important;
+    max-width: 330px !important;
+
+    padding: 14px 20px;
+    border-radius: 40px;
+    background: #ffffff;
+    font-weight: 600;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+/* Arrow stays brand color */
+.insights-btn .arrow {
+    color: #07d3c9 !important;
+    font-size: 18px;
+}
+
+
+/* ===========================================
+   FIX #2 — Increase gap between 
+            Smile Dental Clinic → Patients
+   =========================================== */
+
+/* Increase vertical spacing */
+.clinic-info {
+    margin-bottom: 20px !important;   /* was too small */
+}
+
+/* Reduce spacing from Patients → 145 */
+.label {
+    margin-top: 0 !important;
+    margin-bottom: 4px !important;
+}
+
+

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Insights – StethBook</title>
+
+    <link rel="stylesheet" href="insights.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="app-bg">
+
+<div class="page-container">
+
+    <!-- Back Row -->
+    <div class="back-row">
+        <span class="back-arrow" onclick="location.href='dashboard.html'">←</span>
+        <span class="page-title">Insights</span>
+        <span class="dummy"></span>
+    </div>
+
+    <!-- YEARLY PATIENT TREND -->
+    <div class="card">
+        <h3 class="card-title">New vs Loyal vs Returning (2025)</h3>
+        <canvas id="yearlyChart"></canvas>
+    </div>
+
+    <!-- GENDER SPLIT -->
+    <div class="card">
+        <h3 class="card-title">Male vs Female</h3>
+        <canvas id="genderChart"></canvas>
+    </div>
+
+</div>
+
+<!-- Scripts loaded at END (Correct order!) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
+<script src="insights.js"></script>
+
+</body>
+</html>

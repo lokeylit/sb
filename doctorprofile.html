@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinic Profile – StethBook</title>
+
+    <link rel="stylesheet" href="doctorprofile.css" />
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="app-bg">
+    <!-- Status Banner -->
+<div id="statusBanner" class="status-banner">Status updated</div>
+
+
+<div class="profile-container">
+
+    <!-- Back + Title -->
+    <div class="back-row">
+        <span class="back-arrow" onclick="location.href='dashboard.html'">←</span>
+        <span class="page-title">Clinic Profile</span>
+        <span class="dummy-space"></span>
+    </div>
+
+    <!-- Clinic Photo -->
+    <div class="photo-section">
+        <img id="photoPreview" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="profile-photo">
+        <label for="photoInput" class="photo-upload-btn">Change Photo</label>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+    </div>
+
+    <!-- Clinic Name -->
+    <label class="input-label">Clinic Name</label>
+    <input type="text" class="input-box" id="clinicName">
+
+    <!-- Area -->
+    <label class="input-label">Area</label>
+    <input type="text" class="input-box" id="clinicArea">
+
+    <!-- City -->
+    <label class="input-label">City</label>
+    <input type="text" class="input-box" id="clinicCity">
+
+    <label class="input-label">Google Review link (looks like https://g.page/..)</label>
+    <input type="text" class="input-box" id="reviewLink">
+
+    <!-- Free Consultation Days -->
+    <label class="input-label">Free Consultation Duration (days)</label>
+    <input type="number" class="input-box" id="freeDays" min="0" />
+
+    <!-- Doctors -->
+    <label class="input-label">Doctors</label>
+    <div id="doctorList"></div>
+
+    <!-- Add Doctor -->
+    <p id="addDoctorBtn" style="color:#07d3c9; margin:6px 0 14px 0; font-weight:600; cursor:pointer;">
+        + Add Doctor
+    </p>
+
+    <!-- Save -->
+    <button class="update-btn" id="saveBtn">Update Profile</button>
+
+</div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <div class="nav-item" id="navHome" onclick="location.href='dashboard.html'">
+        <span class="nav-icon">🏠</span>
+        <p class="nav-label">Home</p>
+    </div>
+    
+    <div class="nav-item" id="navPatients" onclick="location.href='patientlist.html'">
+        <span class="nav-icon">👥</span>
+        <p class="nav-label">Patients</p>
+    </div>
+    
+    <div class="nav-item" id="navProfile" onclick="location.href='doctorprofile.html'">
+        <span class="nav-icon">👩‍⚕️</span>
+        <p class="nav-label">Profile</p>
+    </div>
+    
+</div>
+
+
+<script>
+/* ------------------------------------
+   SUPABASE INIT
+------------------------------------ */
+const supabaseClient = supabase.createClient(
+    "https://smfxajdemzmzusrcpwtx.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZnhhamRlbXptenVzcmNwd3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MDc2MTUsImV4cCI6MjA3ODI4MzYxNX0.Bww3-2LAID1z-zyxZog2JvmM_3G1yNJHxsqdVhV6M7s");
+
+// get clinic_id from login
+let clinicId = localStorage.getItem("clinic_id");
+
+// if missing, send user back to login
+if (!clinicId) {
+    showStatusBanner("Session expired. Please log in again.");
+    location.href = "login.html";
+}
+
+
+/* ------------------------------------
+   LOAD CLINIC DETAILS
+------------------------------------ */
+async function loadClinic() {
+    const { data: clinic, error } = await supabaseClient
+        .from("clinics")
+        .select("*")
+        .eq("clinic_id", clinicId)
+        .single();
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    // fill UI fields
+    document.getElementById("clinicName").value = clinic.clinic_name || "";
+    document.getElementById("clinicArea").value = clinic.area || "";
+    document.getElementById("clinicCity").value = clinic.city || "";
+    document.getElementById("freeDays").value = clinic.free_consultation_days || "";
+
+    // set profile photo
+    if (clinic.clinic_photo_url) {
+        document.getElementById("photoPreview").src = clinic.clinic_photo_url;
+    }
+
+    loadDoctors();
+}
+
+
+/* ------------------------------------
+   LOAD DOCTORS
+------------------------------------ */
+async function loadDoctors() {
+    const { data: doctors, error } = await supabaseClient
+        .from("doctors")
+        .select("*")
+        .eq("clinic_id", clinicId)
+        .order("doctor_id");
+
+    const container = document.getElementById("doctorList");
+    container.innerHTML = "";
+
+    if (error) return;
+
+    doctors.forEach(doc => {
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "input-box doctor-input";
+        input.value = doc.name;
+        input.dataset.doctorId = doc.doctor_id;
+        container.appendChild(input);
+    });
+}
+
+
+/* ------------------------------------
+   ADD NEW DOCTOR FIELD
+------------------------------------ */
+document.getElementById("addDoctorBtn").onclick = () => {
+    const container = document.getElementById("doctorList");
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "input-box doctor-input";
+    input.value = "";
+
+    container.appendChild(input);
+};
+
+
+/* ------------------------------------
+   UPLOAD CLINIC PHOTO
+------------------------------------ */
+let uploadedPhotoURL = null;
+
+document.getElementById("photoInput").addEventListener("change", async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    // preview new image instantly
+    document.getElementById("photoPreview").src = URL.createObjectURL(file);
+
+    const fileName = `clinic_${clinicId}_${Date.now()}.jpg`;
+
+    // Upload file
+    const { data, error } = await supabaseClient.storage
+        .from("clinic_photos")
+        .upload(fileName, file);
+
+    if (error) {
+        showStatusBanner("Image upload failed.");
+        console.error(error);
+        return;
+    }
+
+    // public URL
+    uploadedPhotoURL =
+        `https://smfxajdemzmzusrcpwtx.supabase.co/storage/v1/object/public/clinic_photos/${fileName}`;
+});
+
+
+/* ------------------------------------
+   SAVE ALL CHANGES
+------------------------------------ */
+document.getElementById("saveBtn").onclick = async () => {
+
+    const clinicName = document.getElementById("clinicName").value.trim();
+    const clinicArea = document.getElementById("clinicArea").value.trim();
+    const clinicCity = document.getElementById("clinicCity").value.trim();
+    const freeDays = document.getElementById("freeDays").value.trim();
+
+    // Prepare update object
+    const updateData = {
+        clinic_name: clinicName,
+        area: clinicArea,
+        city: clinicCity,
+        free_consultation_days: freeDays,
+        updated_at: new Date()
+    };
+
+    // Only include photo if user changed it
+    if (uploadedPhotoURL) {
+        updateData.clinic_photo_url = uploadedPhotoURL;
+    }
+
+    // Update clinic
+    const { error } = await supabaseClient
+        .from("clinics")
+        .update(updateData)
+        .eq("clinic_id", clinicId);
+
+    if (error) {
+        showStatusBanner("Error updating clinic details.");
+        console.error(error);
+        return;
+    }
+
+    // update / insert doctors
+    // update / insert doctors
+const doctorInputs = document.querySelectorAll(".doctor-input");
+
+for (let input of doctorInputs) {
+    const name = input.value.trim();
+    const doctorId = input.dataset.doctorId;
+
+    // Skip empty fields
+    if (!name) continue;
+
+    if (doctorId) {
+        // update existing doctor
+        await supabaseClient
+            .from("doctors")
+            .update({ 
+                name,
+                updated_at: new Date()
+            })
+            .eq("doctor_id", doctorId);
+
+    } else {
+        // insert new doctor
+        await supabaseClient
+            .from("doctors")
+            .insert({
+                clinic_id: clinicId,
+                name,
+                created_at: new Date()
+            });
+    }
+}
+
+
+showStatusBanner("Updated successfully!");
+};
+
+loadClinic();
+
+function showStatusBanner(message, type = "success") {
+    const banner = document.getElementById("statusBanner");
+
+    banner.textContent = message;
+
+    // remove previous styles
+    banner.classList.remove("success", "error", "show");
+
+    // add new style
+    banner.classList.add(type);
+    banner.classList.add("show");
+
+    setTimeout(() => {
+        banner.classList.remove("show");
+    }, 3000);
+}
+
+
+
+
+</script>
+<script>
+    const currentPage = location.pathname.split('/').pop();
+    
+    // remove existing active classes
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    
+    // highlight based on page
+    if (currentPage === "dashboard.html") {
+        document.getElementById("navHome").classList.add("active");
+    }
+    else if (currentPage === "patientlist.html") {
+        document.getElementById("navPatients").classList.add("active");
+    }
+    else if (currentPage === "doctorprofile.html") {
+        document.getElementById("navProfile").classList.add("active");
+    }
+    </script>
+    
+</body>
+</html>

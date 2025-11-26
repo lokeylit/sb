@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard – StethBook</title>
+
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="dashboard.css" />
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- ================= GRADIENT HEADER ================= -->
+    <div class="dashboard-header">
+
+        <div class="clinic-info">
+            <img 
+            id="clinicPhoto"
+            src="https://cdn-icons-png.flaticon.com/512/11500/11500575.png"
+            class="clinic-icon"
+            />
+
+            <div>
+                <p class="greet">Good Morning,</p>
+                <p class="clinic-name" id="clinicNameText">Doctor</p>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-block">
+
+            <p class="label">Patients</p>
+
+            <div class="stats-center">
+                <h1 class="main-count">0</h1>
+                <!-- <span class="sub-count">0</span>
+                <span class="info-icon">⟳</span> -->
+            </div>
+
+            <!-- Filter dropdown -->
+            <select class="filter-select">
+                <option selected>Monthly</option>
+                <option>Yearly</option>
+                <option>Daily</option>
+            </select>
+
+        </div>
+
+        <!-- GRAPH -->
+        <div class="chart-wrapper">
+            <canvas id="patientChart"></canvas>
+            <div id="chartBubble" class="chart-bubble" style="opacity:0; position:absolute; pointer-events:none;"></div>
+        </div>
+
+    </div>
+
+    <!-- Insights Button -->
+    <a href="insights.html" class="insights-link">
+        <div class="insights-btn">
+            More Insights <span class="arrow">→</span>
+        </div>
+    </a>
+    
+    <div class="appointments-header">
+        <div class="section-title">Today's Appointments</div>
+    
+        <div class="today-status-select">
+            <select id="statusFilter">
+                <option value="Scheduled" selected>Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
+        </div>
+    </div>
+    
+    
+    
+
+    <!-- Static patient cards in HTML will be removed by graph.js and replaced with live cards -->
+    <!-- Add Button -->
+    <button class="add-btn" onclick="location.href='appointment.html'">+</button>
+
+</div>
+
+<!-- load libraries in correct order -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+
+<!-- app script -->
+<script src="graph.js"></script>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <div class="nav-item" id="navHome" onclick="location.href='dashboard.html'">
+        <span class="nav-icon">🏠</span>
+        <p class="nav-label">Home</p>
+    </div>
+    
+    <div class="nav-item" id="navPatients" onclick="location.href='patientlist.html'">
+        <span class="nav-icon">👥</span>
+        <p class="nav-label">Patients</p>
+    </div>
+    
+    <div class="nav-item" id="navProfile" onclick="location.href='doctorprofile.html'">
+        <span class="nav-icon">👩‍⚕️</span>
+        <p class="nav-label">Profile</p>
+    </div>
+    
+</div>
+<script>
+    const currentPage = location.pathname.split('/').pop();
+    
+    // remove existing active classes
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    
+    // highlight based on page
+    if (currentPage === "dashboard.html") {
+        document.getElementById("navHome").classList.add("active");
+    }
+    else if (currentPage === "patientlist.html") {
+        document.getElementById("navPatients").classList.add("active");
+    }
+    else if (currentPage === "doctorprofile.html") {
+        document.getElementById("navProfile").classList.add("active");
+    }
+    </script>
+    
+</body>
+</html>

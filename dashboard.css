@@ -1,0 +1,365 @@
+/* ======================================
+        GLOBAL
+====================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+.dashboard-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    position: relative;
+    background: #fceeee;
+    padding-bottom: 100px;
+}
+
+/* ======================================
+        HEADER + GRADIENT
+====================================== */
+.dashboard-header {
+    width: 100%;
+    background: linear-gradient(180deg, #00d6c9, #00b0c7);
+    padding: 32px 22px 80px;
+    color: white;
+    border-bottom-left-radius: 60px;
+    border-bottom-right-radius: 60px;
+}
+
+/* Clinic info */
+.clinic-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.clinic-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: white;
+}
+
+.greet {
+    font-size: 13px;
+    opacity: 0.9;
+}
+.clinic-name {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+/* ======================================
+        STATS
+====================================== */
+.stats-block {
+    text-align: center;
+    position: relative;
+}
+
+.label {
+    font-size: 15px;
+    opacity: 0.9;
+    margin-bottom: 2px;
+}
+
+.stats-center {
+    line-height: 1;
+}
+
+.main-count {
+    font-size: 48px;
+    font-weight: 700;
+}
+
+.sub-count,
+.info-icon {
+    font-size: 14px;
+    display: inline-block;
+    margin-top: -4px;
+    margin-left: 6px;
+}
+
+/* Filter dropdown */
+.filter-select {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    padding: 6px 14px;
+    font-size: 12px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(0,0,0,0.25);
+    color: white;
+    backdrop-filter: blur(3px);
+}
+
+/* ======================================
+        GRAPH
+====================================== */
+.chart-wrapper {
+    margin-top: 20px;
+    height: 220px;
+    position: relative;
+}
+
+#patientChart {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.chart-bubble {
+    position: absolute;
+    padding: 4px 10px;
+    background: white;
+    color: #07d3c9;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+}
+
+/* ======================================
+        MORE INSIGHTS
+====================================== */
+.insights-btn {
+    position: relative;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 82%;
+    max-width: 330px;
+    background: white;
+    padding: 14px 20px;
+    border-radius: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+}
+
+.insights-btn .arrow {
+    color: #07d3c9;
+    font-size: 18px;
+}
+
+/* ======================================
+        TODAY FILTER (old) – SAFE REMOVE
+====================================== */
+.today-filter {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: -10px;
+    font-weight: 600;
+}
+
+.totals-text {
+    text-align: center;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #444;
+}
+
+/* ======================================
+        PATIENT CARDS
+====================================== */
+.patient-card {
+    background: white;
+    padding: 18px;
+    margin: 20px 18px;
+    border-radius: 18px;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+    display: flex;
+    justify-content: space-between;
+}
+
+.pid {
+    font-size: 12px;
+    color: #444;
+}
+
+.tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.new-tag { background: #d7ffdf; color: #009f52; }
+.loyal-tag { background: #e7d7ff; color: #8a48db; }
+
+.pname {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.meta {
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
+}
+
+.count {
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.go {
+    font-size: 20px;
+    color: #07d3c9;
+}
+
+/* ======================================
+        ADD BUTTON
+====================================== */
+.add-btn {
+    width: 58px;
+    height: 58px;
+    background: #07d3c9;
+    border: none;
+    color: white;
+    border-radius: 50%;
+    position: fixed;
+    bottom: 90px;
+    right: 22px;
+    font-size: 36px;
+    z-index: 1000;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+}
+
+/* ======================================
+        TODAY'S APPOINTMENTS TITLE
+====================================== */
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+}
+
+/* ======================================
+        BOTTOM NAV
+====================================== */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+}
+
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #666;
+    cursor: pointer;
+    font-size: 12px;
+    width: 25%;
+}
+
+.nav-icon {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.center-btn {
+    width: 62px;
+    height: 62px;
+    background: #07d3c9;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -34px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+}
+
+.add-icon {
+    font-size: 32px;
+    color: white;
+    margin-bottom: 3px;
+}
+
+.nav-item.active .nav-label,
+.nav-item.active .nav-icon {
+    color: #07d3c9 !important;
+    font-weight: 700;
+}
+
+.nav-label {
+    font-size: 11px;
+}
+
+/* ======================================
+        BACKGROUND
+====================================== */
+body {
+    background: linear-gradient(180deg, #fdf8f8, #fceeee);
+}
+
+.insights-btn {
+    color: #555;
+}
+
+.card-link,
+.insights-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+/* Patient card spacing improvements */
+.patient-card .pid {
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.patient-card .pname {
+    margin-bottom: 6px;
+}
+
+/* ======================================
+        TODAY STATUS DROPDOWN (NEW WORKING ONE)
+====================================== */
+.appointments-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;  /* FIX: Title and dropdown stay close together */
+    margin: 26px 18px 10px 18px;
+    white-space: nowrap;
+
+}
+
+.today-status-select select {
+    padding: 6px 14px;
+    font-size: 13px;
+    border-radius: 10px;
+    border: none;
+    background: #ffffff;
+    color: #333;
+    font-weight: 500;
+    outline: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+/* .chart-wrapper {
+    padding-top: 20px;
+} */

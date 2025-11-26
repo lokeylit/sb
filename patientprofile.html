@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Patient Profile – StethBook</title>
+
+    <link rel="stylesheet" href="patientprofile.css" />
+</head>
+
+<body class="app-bg">
+    <!-- Status Banner -->
+<div id="statusBanner" class="status-banner">Status updated</div>
+
+
+<div class="profile-container">
+
+    <!-- Back + Title -->
+    <div class="back-row">
+        <span class="back-arrow" onclick="history.back()">←</span>
+        <span class="page-title">Patient Profile</span>
+    </div>
+
+    <!-- Patient Summary -->
+    <div class="patient-summary">
+
+        <div class="patient-header">
+            <div>
+                <p class="patient-id" id="pID">#P-1023</p>
+                <h2 class="patient-name" id="pName">Patient Name</h2>
+            </div>
+            <span class="edit-icon" id="editIcon">✎</span>
+        </div>
+
+        <!-- DISPLAY MODE -->
+        <div id="displayMode">
+
+            <div class="patient-row">
+                <p><strong>Phone:</strong> <span id="pPhone">—</span></p>
+            </div>
+            
+            <div class="patient-row">
+                <p><strong>Age:</strong> <span id="pAge">—</span></p>
+                <p><strong>Gender:</strong> <span id="pGender">—</span></p>
+            </div>
+
+            <div class="patient-row">
+                <p><strong>Location:</strong> <span id="pLocation">—</span></p>
+                <p><strong>City:</strong> <span id="pCity">—</span></p>
+            </div>
+
+            <div class="patient-row">
+                <p><strong>Member Since:</strong> <span id="pMemberSince">—</span></p>
+            </div>
+
+            <div class="patient-row">
+                <p><strong>Total Visits:</strong> <span id="pVisits">0</span></p>
+                <p><strong>Last Visit:</strong> <span id="pLastVisit">—</span></p>
+            </div>
+
+        </div>
+
+        <!-- EDIT MODE -->
+        <div id="editMode" style="display:none;">
+
+            <input type="text" class="edit-input" id="eName" placeholder="Name">
+
+            <div class="edit-row">
+                <input type="number" class="edit-input" id="eAge" placeholder="Age">
+                <select class="edit-input" id="eGender">
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <input type="text" class="edit-input" id="ePhone" placeholder="Phone">
+
+            <div class="edit-row">
+                <input type="text" class="edit-input" id="eCity" placeholder="City">
+                <input type="text" class="edit-input" id="eLocation" placeholder="Location">
+            </div>
+
+            <input type="number" class="edit-input" id="eVisits" placeholder="Total Visits">
+
+            <div class="edit-row">
+                <input type="datetime-local" class="edit-input" id="eMemberSince">
+                <input type="datetime-local" class="edit-input" id="eLastVisit">
+            </div>
+
+            <button class="save-btn" id="saveBtn">Save</button>
+        </div>
+
+    </div>
+
+    <!-- Visit History -->
+    <p class="timeline-title">Visit History</p>
+
+    <div id="visitsContainer"></div>
+
+</div>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* -------------------------
+   CONFIG
+------------------------- */
+const SUPABASE_URL = "https://smfxajdemzmzusrcpwtx.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZnhhamRlbXptenVzcmNwd3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MDc2MTUsImV4cCI6MjA3ODI4MzYxNX0.Bww3-2LAID1z-zyxZog2JvmM_3G1yNJHxsqdVhV6M7s";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* -------------------------
+   CONTEXT
+------------------------- */
+const clinicId = parseInt(localStorage.getItem("clinic_id"));
+if (!clinicId) {
+    showStatusBanner("Session expired. Please login again.");
+    location.href = "login.html";
+}
+
+const q = new URLSearchParams(window.location.search);
+const patientId = parseInt(q.get("id"));
+if (!patientId) {
+    showStatusBanner("Invalid patient.");
+    location.href = "patientlist.html";
+}
+
+/* -------------------------
+   DOM REFS
+------------------------- */
+const pID = document.getElementById("pID");
+const pName = document.getElementById("pName");
+const pPhone = document.getElementById("pPhone");
+const pAge = document.getElementById("pAge");
+const pGender = document.getElementById("pGender");
+const pLocation = document.getElementById("pLocation");
+const pCity = document.getElementById("pCity");
+const pMemberSince = document.getElementById("pMemberSince");
+const pVisits = document.getElementById("pVisits");
+const pLastVisit = document.getElementById("pLastVisit");
+
+const eName = document.getElementById("eName");
+const eAge = document.getElementById("eAge");
+const eGender = document.getElementById("eGender");
+const ePhone = document.getElementById("ePhone");
+const eCity = document.getElementById("eCity");
+const eLocation = document.getElementById("eLocation");
+const eVisits = document.getElementById("eVisits");
+const eMemberSince = document.getElementById("eMemberSince");
+const eLastVisit = document.getElementById("eLastVisit");
+
+const editIcon = document.getElementById("editIcon");
+const displayMode = document.getElementById("displayMode");
+const editMode = document.getElementById("editMode");
+const saveBtn = document.getElementById("saveBtn");
+const visitsContainer = document.getElementById("visitsContainer");
+
+/* -------------------------
+   HELPERS
+------------------------- */
+function formatDateShort(dt) {
+    if (!dt) return "—";
+    const d = new Date(dt);
+    return d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function timeAgo(dateString) {
+    if (!dateString) return "—";
+    const date = new Date(dateString);
+    const diffMs = Date.now() - date.getTime();
+    const days = Math.floor(diffMs / (1000*60*60*24));
+
+    if (days === 0) return "Today";
+    if (days === 1) return "1 day ago";
+    if (days < 7) return `${days} days ago`;
+    if (days < 30) return `${Math.floor(days/7)} weeks ago`;
+    if (days < 365) return `${Math.floor(days/30)} months ago`;
+    return `${Math.floor(days/365)} years ago`;
+}
+
+function toLocalDatetimeInputValue(dt) {
+    if (!dt) return "";
+    const d = new Date(dt);
+    const pad = n => String(n).padStart(2,"0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function escapeHtml(t="") {
+    return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* -------------------------
+   LOAD PATIENT
+------------------------- */
+async function loadPatient() {
+    const { data: patient, error } = await sb
+        .from("patients")
+        .select("*")
+        .eq("clinic_id", clinicId)
+        .eq("patient_id", patientId)
+        .maybeSingle();
+
+    if (error || !patient) {
+        showStatusBanner("Error loading patient.");
+        return;
+    }
+
+    /* CLINIC-LEVEL PATIENT INDEX */
+    const { data: allPatients } = await sb
+        .from("patients")
+        .select("patient_id")
+        .eq("clinic_id", clinicId)
+        .order("patient_id", { ascending: true });
+
+    patient.local_index = allPatients.findIndex(p => p.patient_id === patientId) + 1;
+
+    /* CLINIC-LEVEL TOTAL VISITS */
+    const { data: appts } = await sb
+        .from("appointments")
+        .select("appointment_id")
+        .eq("clinic_id", clinicId)
+        .eq("patient_id", patientId);
+
+    patient.local_visits = appts.length;
+
+
+    /* LAST VISIT FOR THIS CLINIC */
+const { data: latest } = await sb
+    .from("appointments")
+    .select("appointment_date")
+    .eq("clinic_id", clinicId)
+    .eq("patient_id", patientId)
+    .order("appointment_date", { ascending: false })
+    .limit(1);
+
+const lastVisitDate = latest?.length ? latest[0].appointment_date : null;
+
+
+    /* Display fields */
+    pID.textContent = `#${patient.local_index}`;
+    pName.textContent = patient.name || "—";
+    pPhone.textContent = patient.phone || "—";
+    pAge.textContent = patient.age ?? "—";
+    pGender.textContent = patient.gender || "—";
+    pLocation.textContent = patient.location || "—";
+    pCity.textContent = patient.city || "—";
+    pMemberSince.textContent = patient.member_since ? formatDateShort(patient.member_since) : "—";
+    pVisits.textContent = patient.local_visits ?? 0;
+    pLastVisit.textContent = lastVisitDate ? timeAgo(lastVisitDate) : "—";
+
+
+    /* Edit fields */
+    eName.value = patient.name || "";
+    eAge.value = patient.age ?? "";
+    eGender.value = patient.gender || "Male";
+    ePhone.value = patient.phone || "";
+    eCity.value = patient.city || "";
+    eLocation.value = patient.location || "";
+    eVisits.value = patient.total_visits ?? 0;
+    eMemberSince.value = toLocalDatetimeInputValue(patient.member_since);
+    eLastVisit.value = toLocalDatetimeInputValue(patient.last_visited_at);
+
+    /* Visit history */
+    loadVisits();
+}
+
+/* -------------------------
+   LOAD VISITS (Oldest = #1)
+------------------------- */
+async function loadVisits() {
+    visitsContainer.innerHTML = "";
+
+    const { data: rows, error } = await sb
+    .from("appointments")
+    .select("appointment_id, appointment_date, notes, status")
+    .eq("clinic_id", clinicId)
+    .eq("patient_id", patientId)
+    .order("appointment_date", { ascending: true });  // oldest first
+
+
+    if (error) {
+        visitsContainer.innerHTML = "<p style='text-align:center;'>Error loading visits.</p>";
+        return;
+    }
+
+    if (!rows || rows.length === 0) {
+        visitsContainer.innerHTML = "<p style='text-align:center;'>No visits yet.</p>";
+        return;
+    }
+
+    // assign #1, #2, #3 based on oldest first
+    rows.forEach((v, i) => {
+        v.local_index = i + 1;
+    });
+    rows.reverse();
+
+    rows.forEach(v => {
+        const shortDate = formatDateShort(v.appointment_date);
+        const shortNote = (v.notes || "—").split(" ").slice(0, 2).join(" ");
+
+        const card = document.createElement("div");
+        card.className = "visit-card";
+        card.onclick = () => {
+            location.href = `sessiondetails.html?appointment_id=${v.appointment_id}`;
+        };
+
+        card.innerHTML = `
+    <div class="visit-left">
+
+        <div class="top-row">
+            <p class="visit-id">#${v.local_index}</p>
+            <span class="status-badge ${v.status}">
+                ${v.status.charAt(0).toUpperCase() + v.status.slice(1)}
+            </span>
+        </div>
+
+        <div class="mid-row">
+            <p class="visit-date">${shortDate}</p>
+            <span class="visit-arrow">→</span>
+        </div>
+
+        <p class="visit-note">${escapeHtml(shortNote)}</p>
+
+    </div>
+`;
+
+
+
+        visitsContainer.appendChild(card);
+    });
+}
+
+/* -------------------------
+   EDIT MODE
+------------------------- */
+editIcon.onclick = () => {
+    displayMode.style.display = "none";
+    editMode.style.display = "block";
+};
+
+saveBtn.onclick = async () => {
+    const payload = {
+        name: eName.value.trim(),
+        phone: ePhone.value.trim(),
+        age: eAge.value ? parseInt(eAge.value) : null,
+        gender: eGender.value,
+        city: eCity.value.trim(),
+        location: eLocation.value.trim(),
+        total_visits: eVisits.value ? parseInt(eVisits.value) : 0,
+        updated_at: new Date()
+    };
+
+    if (eMemberSince.value) payload.member_since = new Date(eMemberSince.value);
+    if (eLastVisit.value) payload.last_visited_at = new Date(eLastVisit.value);
+
+    await sb
+        .from("patients")
+        .update(payload)
+        .eq("clinic_id", clinicId)
+        .eq("patient_id", patientId);
+
+    editMode.style.display = "none";
+    displayMode.style.display = "block";
+    loadPatient();
+};
+
+/* -------------------------
+   INIT
+------------------------- */
+loadPatient();
+
+function showStatusBanner(message, type = "success") {
+    const banner = document.getElementById("statusBanner");
+
+    banner.textContent = message;
+
+    // remove previous styles
+    banner.classList.remove("success", "error", "show");
+
+    // add new style
+    banner.classList.add(type);
+    banner.classList.add("show");
+
+    setTimeout(() => {
+        banner.classList.remove("show");
+    }, 3000);
+}
+
+
+</script>
+
+
+</body>
+</html>

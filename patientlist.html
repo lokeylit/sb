@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Patients – StethBook</title>
+
+    <link rel="stylesheet" href="patientlist.css" />
+</head>
+
+<body class="app-bg">
+
+<div class="patients-container">
+
+    <!-- Back + Title -->
+    <div class="back-row">
+        <span class="back-arrow" onclick="history.back()">←</span>
+        <span class="page-title">My Patients</span>
+        <span class="dummy-space"></span>
+    </div>
+
+    <!-- Search -->
+    <input 
+        type="text" 
+        class="search-bar" 
+        id="searchInput"
+        placeholder="Search by Name or Phone number.."
+    />
+
+    <!-- Patient List Container -->
+    <div id="patientList"></div>
+
+</div>
+
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+    <div class="nav-item" onclick="location.href='dashboard.html'">
+        <span class="nav-icon">🏠</span>
+        <p class="nav-label">Home</p>
+    </div>
+
+    <div class="nav-item active" onclick="location.href='patientlist.html'">
+        <span class="nav-icon">👥</span>
+        <p class="nav-label">Patients</p>
+    </div>
+
+    <div class="nav-item" onclick="location.href='doctorprofile.html'">
+        <span class="nav-icon">👩‍⚕️</span>
+        <p class="nav-label">Profile</p>
+    </div>
+</div>
+
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ----------------------------------------
+   SUPABASE INIT
+---------------------------------------- */
+const supabaseUrl = "https://smfxajdemzmzusrcpwtx.supabase.co";
+const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZnhhamRlbXptenVzcmNwd3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MDc2MTUsImV4cCI6MjA3ODI4MzYxNX0.Bww3-2LAID1z-zyxZog2JvmM_3G1yNJHxsqdVhV6M7s";
+const supabaseClient = supabase.createClient(supabaseUrl, supabaseKey);
+
+// Logged-in clinic
+const clinic_id = parseInt(localStorage.getItem("clinic_id"));
+if (!clinic_id) {
+    alert("Session expired. Please login.");
+    location.href = "login.html";
+}
+
+
+/* ----------------------------------------
+   TIME HELPERS
+---------------------------------------- */
+function timeAgo(dateString) {
+    if (!dateString) return "No visits yet";
+    const d = new Date(dateString);
+    const now = new Date();
+    const days = Math.floor((now - d) / 86400000);
+
+    if (days === 0) return "Today";
+    if (days === 1) return "1 day ago";
+    if (days < 7) return `${days} days ago`;
+
+    const weeks = Math.floor(days / 7);
+    if (weeks < 4) return `${weeks} weeks ago`;
+
+    const months = Math.floor(days / 30);
+    if (months < 12) return `${months} months ago`;
+
+    const years = Math.floor(days / 365);
+    return `${years} years ago`;
+}
+
+function sinceTime(dateString) {
+    const d = new Date(dateString);
+    const now = new Date();
+    const days = Math.floor((now - d) / 86400000);
+
+    if (days === 0) return "Today";
+    if (days < 7) return `${days} days`;
+    if (days < 30) return `${Math.floor(days / 7)} weeks`;
+    if (days < 365) return `${Math.floor(days / 30)} months`;
+
+    return `${Math.floor(days / 365)} years`;
+}
+
+
+/* ----------------------------------------
+   LOAD PATIENTS
+---------------------------------------- */
+async function loadPatients() {
+    const { data: patients, error } = await supabaseClient
+        .from("patients")
+        .select("*")
+        .eq("clinic_id", clinic_id)
+        .order("patient_id", { ascending: true });
+
+    // Generate local clinic index
+    patients.forEach((p, i) => {
+        p.local_index = i + 1;
+    });
+
+    // Fetch appointments for this clinic
+    const { data: appts } = await supabaseClient
+        .from("appointments")
+        .select("appointment_id, patient_id,appointment_date")
+        .eq("clinic_id", clinic_id);
+
+    // Count local visits
+    // Count visits and last visit per patient (clinic-specific)
+patients.forEach(p => {
+    const patientAppts = appts.filter(a => a.patient_id === p.patient_id);
+
+    // Total visits for this clinic
+    p.local_visits = patientAppts.length;
+
+    // Last visit date for this clinic
+    if (patientAppts.length > 0) {
+        const lastAppt = patientAppts.reduce((latest, curr) =>
+            new Date(curr.appointment_date) > new Date(latest.appointment_date)
+                ? curr
+                : latest
+        );
+        p.local_last_visit = lastAppt.appointment_date;
+    } else {
+        p.local_last_visit = null;
+    }
+});
+
+
+    if (error) {
+        console.error(error);
+        return;
+    }
+
+    renderPatients(patients);
+
+    // Search filtering
+    document.getElementById("searchInput").addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        const filtered = patients.filter(p =>
+            p.name.toLowerCase().includes(q) ||
+            p.phone.toLowerCase().includes(q)
+        );
+
+        renderPatients(filtered);
+    });
+}
+
+
+/* ----------------------------------------
+   RENDER PATIENT CARDS
+---------------------------------------- */
+function renderPatients(patients) {
+    const container = document.getElementById("patientList");
+    container.innerHTML = "";
+
+    if (!patients.length) {
+        container.innerHTML = "<p style='text-align:center; margin-top:20px;'>No patients found.</p>";
+        return;
+    }
+
+    patients.forEach(p => {
+        const genderIcon = p.gender === "Male" ? "♂" : "♀";
+
+        const card = `
+            <div class="patient-card-large">
+
+                <p class="pid-large">#${p.local_index}</p>
+
+                <div class="patient-card-content">
+                    <div class="left-area">
+                        <div>
+                            <p class="pname-large">${p.name}</p>
+                            
+                            <p class="meta-line">
+                                ${genderIcon} ${p.gender} &nbsp; | &nbsp; ${p.age} yrs 
+                                &nbsp; | &nbsp; Since: ${sinceTime(p.member_since)}
+                            </p>
+
+                            <p class="meta-line-small">
+                                Visits: ${p.local_visits} &nbsp; | &nbsp; Last: ${p.local_last_visit ? timeAgo(p.local_last_visit) : "No visits yet"}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Arrow kept exactly as you wanted -->
+                    <span class="arrow-large" onclick="openProfile(${p.patient_id})">→</span>
+                </div>
+
+            </div>
+        `;
+
+        container.innerHTML += card;
+    });
+}
+
+
+/* ----------------------------------------
+   ACTIONS (arrow uses only this)
+---------------------------------------- */
+function openProfile(id) {
+    location.href = `patientprofile.html?id=${id}`;
+}
+
+loadPatients();
+</script>
+
+</body>
+</html>
