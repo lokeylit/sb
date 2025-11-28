@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Session Details – StethBook</title>
+
+    <link rel="stylesheet" href="sessiondetails.css" />
+</head>
+
+<body class="app-bg">
+    <!-- Status Banner -->
+<div id="statusBanner" class="status-banner">Status updated</div>
+
+
+<div class="session-container">
+
+    <div class="back-row">
+        <span class="back-arrow" onclick="history.back()">←</span>
+        <span class="page-title">Session Details</span>
+    </div>
+
+    <div class="session-card-long">
+
+        <!-- APPOINTMENT ID -->
+        <div class="session-id">
+            <p class="label">Appointment ID</p>
+            <p class="session-id-value" id="sessionId">#—</p>
+        </div>
+
+        <hr>
+
+        <!-- DATE + TIME -->
+        <div class="row-two">
+            <div class="cell">
+                <p class="label">Date</p>
+                <p class="value-small" id="sessionDate">—</p>
+            </div>
+
+            <div class="cell">
+                <p class="label">Time</p>
+                <p class="value-small" id="sessionTime">—</p>
+            </div>
+        </div>
+
+        <hr>
+
+        <!-- DOCTOR -->
+        <div class="row-block">
+            <p class="label">Doctor</p>
+            <p class="value" id="sessionDoctor">—</p>
+        </div>
+
+        <hr>
+
+        <!-- NOTES -->
+        <div class="row-block notes-block">
+            <p class="label">Notes</p>
+            <p class="notes" id="sessionNotes">—</p>
+        </div>
+
+        <hr>
+
+        <!-- ATTACHMENTS -->
+        <p class="label section-title">Prescriptions</p>
+
+        <div class="image-grid" id="filesGrid"></div>
+        <p id="noFilesPlaceholder" style="text-align:center; color:#777;">No attachments</p>
+
+    </div>
+    <!-- STATUS UPDATE SECTION -->
+<div class="status-update-box">
+    <label class="label">Status</label>
+    <select id="statusSelect" class="status-select">
+        <option value="scheduled">Scheduled</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+    </select>
+
+    <button class="status-btn" onclick="updateStatus()">Update Status</button>
+</div>
+
+</div>
+
+<!-- FULL SCREEN VIEWER -->
+<div id="viewerOverlay" class="viewer-overlay" onclick="closeViewer(event)">
+    <img id="viewerImage" class="viewer-image" />
+    <span class="nav-arrow left" onclick="prevImage(event)">←</span>
+    <span class="nav-arrow right" onclick="nextImage(event)">→</span>
+</div>
+
+<!-- SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+// Init
+const sb = supabase.createClient(
+    "https://smfxajdemzmzusrcpwtx.supabase.co",
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNtZnhhamRlbXptenVzcmNwd3R4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MDc2MTUsImV4cCI6MjA3ODI4MzYxNX0.Bww3-2LAID1z-zyxZog2JvmM_3G1yNJHxsqdVhV6M7s"
+);
+
+const params = new URLSearchParams(location.search);
+const appointmentId = parseInt(params.get("appointment_id"));
+
+// DOM
+const sessionIdEl = document.getElementById("sessionId");
+const sessionDateEl = document.getElementById("sessionDate");
+const sessionTimeEl = document.getElementById("sessionTime");
+const sessionDoctorEl = document.getElementById("sessionDoctor");
+const sessionNotesEl = document.getElementById("sessionNotes");
+const filesGrid = document.getElementById("filesGrid");
+const noFiles = document.getElementById("noFilesPlaceholder");
+
+if (!appointmentId) {
+    showStatusBanner("Invalid appointment");
+    location.href = "patientlist.html";
+}
+
+// Helpers
+function formatDate(dt) {
+    return new Date(dt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+}
+
+function formatTime(dt) {
+    return new Date(dt).toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+// Load Session Data
+async function loadSession() {
+    const { data: appt, error } = await sb
+        .from("appointments")
+        .select("*")
+        .eq("appointment_id", appointmentId)
+        .maybeSingle();
+
+        // Fetch all appointments for this clinic and compute clinic-level index
+    const { data: allAppointments } = await sb
+        .from("appointments")
+        .select("appointment_id, clinic_id")
+        .eq("clinic_id", appt.clinic_id)
+        .order("appointment_id", { ascending: true });
+
+    // Find local index (1..N) for this appointment
+    let localIndex = allAppointments.findIndex(a => a.appointment_id === appointmentId) + 1;
+
+
+    console.log("APPOINTMENT:", appt);
+
+    if (!appt) return;
+
+    // Fill values
+    sessionIdEl.textContent = `#${localIndex}`;
+    sessionDateEl.textContent = formatDate(appt.appointment_date);
+    sessionTimeEl.textContent = formatTime(appt.appointment_date);
+    sessionNotesEl.textContent = appt.notes || "—";
+    // Set current status in dropdown
+    document.getElementById("statusSelect").value = appt.status || "scheduled";
+
+
+    // Fetch doctor separately
+    if (appt.doctor_id) {
+        const { data: doc } = await sb
+            .from("doctors")
+            .select("name")
+            .eq("doctor_id", appt.doctor_id)
+            .maybeSingle();
+
+        sessionDoctorEl.textContent = doc?.name || "—";
+    } else {
+        sessionDoctorEl.textContent = "—";
+    }
+
+    loadFiles();
+}
+
+// Load Files
+let viewerImages = [];
+
+async function loadFiles() {
+    const { data: files } = await sb
+        .from("appointment_files")
+        .select("file_url")
+        .eq("appointment_id", appointmentId);
+
+    if (!files || files.length === 0) {
+        noFiles.style.display = "block";
+        return;
+    }
+
+    noFiles.style.display = "none";
+    filesGrid.innerHTML = "";
+
+    viewerImages = files.map(f => f.file_url);
+
+    files.forEach((file, index) => {
+        const div = document.createElement("div");
+        div.className = "image-card";
+        div.innerHTML = `<img class="prescription-img" src="${file.file_url}" onclick="openViewer(${index})" />`;
+        filesGrid.appendChild(div);
+    });
+}
+
+// Image Viewer
+let currentIndex = 0;
+
+function openViewer(i) {
+    currentIndex = i;
+    document.getElementById("viewerImage").src = viewerImages[i];
+    document.getElementById("viewerOverlay").classList.add("show");
+}
+
+function closeViewer(e) {
+    if (e.target.id === "viewerOverlay") {
+        document.getElementById("viewerOverlay").classList.remove("show");
+    }
+}
+
+function nextImage(e) {
+    e.stopPropagation();
+    currentIndex = (currentIndex + 1) % viewerImages.length;
+    document.getElementById("viewerImage").src = viewerImages[currentIndex];
+}
+
+function prevImage(e) {
+    e.stopPropagation();
+    currentIndex = (currentIndex - 1 + viewerImages.length) % viewerImages.length;
+    document.getElementById("viewerImage").src = viewerImages[currentIndex];
+}
+
+loadSession();
+// Set current status in dropdown
+
+
+async function updateStatus() {
+    const newStatus = document.getElementById("statusSelect").value;
+
+    const { error } = await sb
+        .from("appointments")
+        .update({ status: newStatus })
+        .eq("appointment_id", appointmentId);
+
+    if (error) {
+        showStatusBanner("Failed to update status");
+        console.error(error);
+        return;
+    }
+
+    showStatusBanner("Status updated successfully");
+}
+
+function showStatusBanner(message, type = "success") {
+    const banner = document.getElementById("statusBanner");
+
+    banner.textContent = message;
+
+    // remove previous styles
+    banner.classList.remove("success", "error", "show");
+
+    // add new style
+    banner.classList.add(type);
+    banner.classList.add("show");
+
+    setTimeout(() => {
+        banner.classList.remove("show");
+    }, 3000);
+}
+
+
+
+</script>
+
+</body>
+</html>
